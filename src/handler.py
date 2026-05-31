@@ -70,13 +70,8 @@ async def _transcribe_buffer(websocket, engine, lang, conn_id, verbose, final):
         return
 
     audio = np.concatenate(chunks)
-    loop = asyncio.get_event_loop()
-
-    def run():
-        segments, _ = engine.model.transcribe(audio, language=lang, beam_size=engine.beam_size, vad_filter=True)
-        return list(segments)
-
-    segments = await loop.run_in_executor(None, run)
+    segments, _ = engine.model.transcribe(audio, language=lang, beam_size=engine.beam_size, vad_filter=True)
+    segments = list(segments)
 
     for seg in segments:
         await websocket.send(json.dumps({
